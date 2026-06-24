@@ -36,19 +36,6 @@ def get_ai_provider() -> AIProvider:
             logger.warning("ai.openai_unavailable", error=str(exc), fallback="offline")
             return OfflineProvider(settings)
 
-    if choice == "bedrock":
-        try:
-            from app.services.ai.bedrock_provider import BedrockProvider
-
-            provider = BedrockProvider(settings)
-            logger.info(
-                "ai.provider_selected", provider="bedrock", model=settings.aws_bedrock_model_id
-            )
-            return provider
-        except Exception as exc:
-            logger.warning("ai.bedrock_unavailable", error=str(exc), fallback="offline")
-            return OfflineProvider(settings)
-
     logger.info("ai.provider_selected", provider="offline")
     return OfflineProvider(settings)
 

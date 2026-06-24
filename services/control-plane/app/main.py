@@ -15,21 +15,7 @@ from app.config import get_settings
 from app.middleware.audit import AuditMiddleware
 from app.middleware.tenant import TenantContextMiddleware
 from app.routers import health
-from app.routers.v1 import (
-    analysis,
-    auth,
-    blueprints,
-    cost,
-    diagnose,
-    drift,
-    k8s,
-    mentor,
-    patterns,
-    quiz,
-    risk,
-    scale,
-    security,
-)
+from app.routers.v1 import auth, k8s, security
 
 logger = structlog.get_logger(__name__)
 
@@ -48,11 +34,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         version=__version__,
         env=settings.app_env,
         ai_provider=settings.ai_provider,
-        model=(
-            settings.openai_model
-            if settings.ai_provider == "openai"
-            else settings.aws_bedrock_model_id
-        ),
+        model=settings.openai_model,
     )
     # Create tables if needed. Wrapped so a transient DB issue never blocks boot —
     # health + AI endpoints stay up; DB-backed endpoints surface errors per request.
@@ -72,9 +54,9 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="DevForge Control Plane",
         description=(
-            "The AI brain for DevForge. Handles architecture analysis, drift detection, "
-            "risk scoring, cost estimation, security scanning, mentor chat, and CLI diagnosis. "
-            "Multi-tenant from line one — every request is tenant-scoped."
+            "The AI brain for DevForge OS / KubePilot. Diagnoses Kubernetes incidents "
+            "(root cause + remediation plan), scores security posture, and streams the "
+            "self-healing loop. Multi-tenant from line one — every request is tenant-scoped."
         ),
         version=__version__,
         lifespan=lifespan,
@@ -100,17 +82,7 @@ def create_app() -> FastAPI:
 
     v1_routers = [
         auth.router,
-        blueprints.router,
-        analysis.router,
-        drift.router,
-        risk.router,
-        cost.router,
-        mentor.router,
-        quiz.router,
-        scale.router,
         security.router,
-        patterns.router,
-        diagnose.router,
         k8s.router,
     ]
     for router in v1_routers:

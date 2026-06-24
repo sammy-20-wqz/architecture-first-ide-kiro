@@ -1,0 +1,23 @@
+{
+  "metadata": { "name": "notifier-6b8d9c7f5a-kp2lq", "namespace": "ops" },
+  "spec": {
+    "containers": [
+      {
+        "name": "notifier",
+        "image": "ops/notifier:v3.1.0",
+        "resources": { "requests": { "cpu": "50m", "memory": "64Mi" }, "limits": { "cpu": "100m", "memory": "128Mi" } }
+      }
+    ]
+  },
+  "status": {
+    "phase": "Pending",
+    "containerStatuses": [
+      {
+        "name": "notifier",
+        "ready": false,
+        "restartCount": 0,
+        "state": { "waiting": { "reason": "CreateContainerConfigError", "message": "secret \"notifier-smtp\" not found" } }
+      }
+    ]
+  }
+}

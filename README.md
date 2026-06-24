@@ -15,6 +15,27 @@ Crash loops · OOM kills · bad rollouts · unschedulable pods · cost waste · 
 
 ---
 
+## 🚁 KubePilot — the same brain, now a CLI
+
+**[KubePilot](kubepilot/README.md)** packages DevForge's self-healing loop into a standalone,
+CLI-first tool: *your engineers approve the actions; KubePilot runs the rest of the Kubernetes
+loop.* Low-risk fixes (OOM memory bumps, rolling restarts, default limits) **auto-apply** under a
+`RemediationPolicy`; risky ones wait for a one-key approval. The core is **stdlib-only** (zero
+required deps), runs **offline**, and needs **no cluster** thanks to `--sim`.
+
+```bash
+pip install -e kubepilot       # zero-dependency core
+kubepilot demo                 # full detect → diagnose → heal, simulated, no creds
+kubepilot --sim loop --auto    # low-risk incidents auto-heal; risky ones await approval
+kubepilot skills list          # 14 built-in remediation playbooks  →  ./skills/*.md
+```
+
+Diagnosis runs offline from the open **[skills library](skills/README.md)**, or via OpenAI GPT
+when a control-plane URL is configured. → **[CLI guide](kubepilot/README.md)** ·
+**[launch kit](docs/kubepilot-launch.md)** · **[demo script](demo/kubepilot-demo.md)**
+
+---
+
 ## Why
 
 At 3am a pod starts crash-looping. Today: a human gets paged, greps logs, guesses the cause, and applies a fix from memory. DevForge OS collapses that loop into seconds — an in-cluster operator detects the fault, hands full context to **OpenAI GPT** for a real root-cause analysis, and applies the least-invasive fix (rollback, resource bump, image pin, probe tweak) under a policy you control. Every action streams to a live dashboard and an immutable audit log.

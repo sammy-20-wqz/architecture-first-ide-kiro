@@ -1,0 +1,23 @@
+{
+  "metadata": { "name": "frontend", "namespace": "web" },
+  "spec": {
+    "scaleTargetRef": { "kind": "Deployment", "name": "frontend" },
+    "minReplicas": 2,
+    "maxReplicas": 10,
+    "metrics": [
+      { "type": "Resource", "resource": { "name": "cpu", "target": { "type": "Utilization", "averageUtilization": 70 } } }
+    ]
+  },
+  "status": {
+    "currentReplicas": 2,
+    "desiredReplicas": 2,
+    "conditions": [
+      {
+        "type": "ScalingActive",
+        "status": "False",
+        "reason": "FailedGetResourceMetric",
+        "message": "failed to get cpu utilization: missing request for cpu on container frontend"
+      }
+    ]
+  }
+}

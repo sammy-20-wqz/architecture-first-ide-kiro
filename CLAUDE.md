@@ -96,3 +96,27 @@ The control plane venv is at `services/control-plane/.venv` (Python 3.11). Use i
 - **Live cluster / images / cloud deploy** — user runs (`demo/up.sh`, Helm, EKS, CDK). No Docker/kind/cargo in the build env.
 - Clerk JWT auth (middleware defaults tenant to `X-Tenant-Id` header or `anonymous`).
 - Redis caching, Stripe billing, GitHub CI/CD agent.
+
+## KubePilot CLI (`kubepilot/`) — additive, CLI-first
+
+A separate, **stdlib-only** Python CLI that repackages the self-healing loop for the terminal:
+*engineers approve actions; KubePilot runs the loop.* Default posture is **approve-only +
+auto-apply low-risk**. It is additive — DevForge OS (control plane, operator, dashboard) is
+unchanged. (Note: `cargo`/`docker`/`kubectl`/`python`/`pnpm` ARE available in this build env, despite
+the line above.)
+
+- **Entry**: `kubepilot/kubepilot/cli.py` (argparse; globals `--sim -n --context --json` work in any
+  position via `_extract_globals`). Commands: `status scan diagnose plan fix loop watch incidents
+  skills policy config demo`. Run with `python -m kubepilot` or the `kubepilot` script.
+- **Brain**: offline RCA is **skill-driven** — `kubepilot/kubepilot/rca.py` matches an incident
+  `reason` to a playbook in the top-level **`skills/`** folder (14 skills, `*.md` with a strict,
+  shallow YAML frontmatter parsed by `skills.py` — keep the schema flat). Optional LLM path POSTs to
+  the control plane `/v1/k8s/diagnose`.
+- **Safety**: `policy.py` (`RemediationPolicy`: `auto_max_risk`, kill-switch) gates auto vs approve;
+  `remediator.py` applies via kubectl (live), narrates (`--sim`), or no-ops (`--dry-run`); every
+  action is appended to `~/.kubepilot/audit.jsonl`. State persists under `~/.kubepilot/`.
+- **Detectors** are ported from the operator (`detectors.py`, pure functions) and fixtures vendored
+  to `kubepilot/kubepilot/fixtures/` so `--sim` works with no cluster.
+- **Verify**: `cd kubepilot && python -m pytest -q` → 26 passed. Windows note: `cli.main()`
+  reconfigures stdout/stderr to UTF-8 (cp1252 can't encode the glyphs).
+- Docs: `kubepilot/README.md`, `docs/kubepilot-launch.md`, `demo/kubepilot-demo.md`.
